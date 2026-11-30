@@ -33,7 +33,13 @@ pub fn gen_assert_impl(crate_root: &Path, config: AssertImplConfig) -> (PathBuf,
     fs::create_dir_all(out_dir).unwrap();
 
     let files = crate::git::ls_files(crate_root.join("src"), &["*.rs"]);
-    let mut tokens = quote! {};
+    let mut tokens = quote! {
+        #[allow(unused_imports)]
+        use test_helper::{
+            assert_value,
+            marker::{NotRefUnwindSafe, NotSend, NotSync, NotUnpin, NotUnwindSafe},
+        };
+    };
     let mut visited_types = HashSet::new();
     for (file_name, path) in &files {
         // Assertions are only needed for the library's public APIs.
@@ -83,7 +89,7 @@ pub fn gen_assert_impl(crate_root: &Path, config: AssertImplConfig) -> (PathBuf,
                         let args = lifetimes.chain(args.iter().cloned());
                         quote! { <#(#args),*> }
                     };
-                    tokens.extend(quote! { test_helper::assert_value!(#ty #args: #traits); });
+                    tokens.extend(quote! { assert_value!(#ty #args: #traits); });
                 };
                 let implements = |exceptions: &[&str]| !exceptions.contains(&path_string.as_str());
                 let send = implements(config.not_send);
@@ -122,7 +128,7 @@ pub fn gen_assert_impl(crate_root: &Path, config: AssertImplConfig) -> (PathBuf,
                     }
                     let checks = quote! { #(#checks)&* };
                     let marker = format_ident!("Not{}", name);
-                    let marker = quote! { test_helper::marker::#marker };
+                    let marker = quote! { #marker };
                     assert_value(&vec![marker.clone(); type_params], &checks);
                     if type_params > 1 {
                         // A missing bound on one parameter can be masked by another.
@@ -244,20 +250,12 @@ pub fn gen_track_size(crate_root: &Path, config: TrackSizeConfig) -> (PathBuf, T
     }
 
     let mut out = quote! {
-        #![allow(
-            dead_code,
+        #[allow(
             clippy::std_instead_of_alloc,
             clippy::std_instead_of_core,
         )]
-        use std::{fmt::Write as _, path::Path, string::String};
-        fn write_size<T>(out: &mut String) {
-            let _ = writeln!(
-                out,
-                "{}: {}",
-                std::any::type_name::<T>(),
-                std::mem::size_of::<T>()
-            );
-        }
+        use std::{path::Path, string::String};
+        use test_helper::write_size;
     };
     out.extend(quote! {
         /// Test the size of public types. This is not intended to keep a specific size and is intended to

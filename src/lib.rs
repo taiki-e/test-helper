@@ -107,3 +107,11 @@ pub mod once_lock;
 pub mod serde_test;
 #[cfg(all(feature = "valgrind", valgrind))]
 pub mod valgrind;
+
+#[cfg(feature = "std")]
+use std::{fmt::Write as _, string::String};
+#[cfg(feature = "std")]
+#[doc(hidden)] // Not public API. (used by track_size)
+pub fn write_size<T>(out: &mut String) {
+    let _ = writeln!(out, "{}: {}", std::any::type_name::<T>(), std::mem::size_of::<T>());
+}

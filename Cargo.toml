@@ -34,6 +34,7 @@ doc-scrape-examples = false
 
 # NB: Sync with features list in msrv job in ci.yml
 [features]
+default = ["std"]
 std = []
 cli = ["std"]
 codegen = ["std", "git", "fs-err", "prettyplease", "proc-macro2", "quote", "syn"]

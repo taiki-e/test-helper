@@ -12,11 +12,15 @@ Note: In this file, do not use the hard wrap in the middle of a sentence for com
 
 ## [Unreleased]
 
+- Make `std` feature default.
+
 - Make `NotSync` `RefUnwindSafe`.
 
 - Make `NotRefUnwindSafe` `Sync`.
 
 - Remove dependency on `globset`.
+
+- Reduce generated code size of `codegen::{gen_assert_impl, gen_track_size}`.
 
 ## [0.1.0] - 2026-11-26
 
