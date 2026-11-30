@@ -99,6 +99,8 @@ mod critical_section_std;
 #[cfg(feature = "doc")]
 pub mod doc;
 #[cfg(feature = "git")]
+mod fs;
+#[cfg(feature = "git")]
 pub mod git;
 pub mod marker;
 #[cfg(feature = "std")]

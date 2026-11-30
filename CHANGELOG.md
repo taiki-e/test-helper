@@ -18,6 +18,8 @@ Note: In this file, do not use the hard wrap in the middle of a sentence for com
 
 - Make `NotRefUnwindSafe` `Sync`.
 
+- Remove dependency on `fs-err`.
+
 - Remove dependency on `globset`.
 
 - Reduce generated code size of `codegen::{gen_assert_impl, gen_track_size}`.

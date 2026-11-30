@@ -10,10 +10,11 @@ use std::{
 
 #[cfg(feature = "codegen")]
 pub use ::{prettyplease, proc_macro2, quote, syn};
-use fs_err as fs;
 use proc_macro2::TokenStream;
 use quote::{ToTokens as _, format_ident, quote};
 use syn::visit_mut::{self, VisitMut};
+
+use crate::fs;
 
 pub const GEN_TESTS_DIR: &str = "src/gen/tests";
 
@@ -30,7 +31,7 @@ pub struct AssertImplConfig {
 #[must_use]
 pub fn gen_assert_impl(crate_root: &Path, config: AssertImplConfig) -> (PathBuf, TokenStream) {
     let out_dir = &crate_root.join(GEN_TESTS_DIR);
-    fs::create_dir_all(out_dir).unwrap();
+    fs::create_dir_all(out_dir);
 
     let files = crate::git::ls_files(crate_root.join("src"), &["*.rs"]);
     let mut tokens = quote! {
@@ -47,7 +48,7 @@ pub fn gen_assert_impl(crate_root: &Path, config: AssertImplConfig) -> (PathBuf,
             continue;
         }
 
-        let s = fs::read_to_string(path).unwrap();
+        let s = fs::read_to_string(path);
         let ast = syn::parse_file(&s).unwrap();
 
         let module = if file_name == "lib.rs" {
@@ -173,7 +174,7 @@ pub struct TrackSizeConfig {
 #[must_use]
 pub fn gen_track_size(crate_root: &Path, config: TrackSizeConfig) -> (PathBuf, TokenStream) {
     let out_dir = &crate_root.join(GEN_TESTS_DIR);
-    fs::create_dir_all(out_dir).unwrap();
+    fs::create_dir_all(out_dir);
 
     let files = crate::git::ls_files(crate_root.join("src"), &["*.rs"]);
     let mut tokens = quote! {};
@@ -184,7 +185,7 @@ pub fn gen_track_size(crate_root: &Path, config: TrackSizeConfig) -> (PathBuf, T
             continue;
         }
 
-        let s = fs::read_to_string(path).unwrap();
+        let s = fs::read_to_string(path);
         let ast = syn::parse_file(&s).unwrap();
 
         let module = if file_name == "lib.rs" {
@@ -323,8 +324,9 @@ pub fn visit_items(
 pub mod file {
     use std::{eprintln, format, path::Path, string::String};
 
-    use fs_err as fs;
     use proc_macro2::TokenStream;
+
+    use crate::fs;
 
     #[must_use]
     #[track_caller]
@@ -370,10 +372,10 @@ pub mod file {
         while out.ends_with(b"\n\n") {
             out.pop();
         }
-        if path.is_file() && fs::read(path).unwrap() == out {
+        if path.is_file() && fs::read(path) == out {
             return;
         }
-        fs::write(path, out).unwrap();
+        fs::write(path, &out);
         eprintln!("updated {}", p.display());
     }
 

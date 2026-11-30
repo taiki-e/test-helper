@@ -37,17 +37,16 @@ doc-scrape-examples = false
 default = ["std"]
 std = []
 cli = ["std"]
-codegen = ["std", "git", "fs-err", "prettyplease", "proc-macro2", "quote", "syn"]
+codegen = ["std", "git", "prettyplease", "proc-macro2", "quote", "syn"]
 critical-section-std = ["std", "critical-section"]
-doc = ["std", "git", "fs-err"]
-git = ["std", "fs-err"]
+doc = ["std", "git"]
+git = ["std"]
 serde = ["std", "serde-crate"]
 valgrind = []
 
 # Note: critical-section, prettyplease, proc-macro2, quote, serde, and syn are public dependencies.
 [dependencies]
 critical-section = { version = "1", optional = true, features = ["restore-state-bool"] }
-fs-err = { version = "3", optional = true }
 prettyplease = { version = "0.2", optional = true }
 proc-macro2 = { version = "1.0.52", optional = true, default-features = false }
 quote = { version = "1.0.25", optional = true, default-features = false }

@@ -7,9 +7,7 @@ use std::{
     sync::{Mutex, PoisonError},
 };
 
-use fs_err as fs;
-
-use crate::{git::assert_diff, once_lock::OnceLock};
+use crate::{fs, git::assert_diff, once_lock::OnceLock};
 
 #[track_caller]
 pub fn sync_command_output_to_markdown(
@@ -41,7 +39,7 @@ pub fn sync_command_output_to_markdown(
 fn insert(path: &Path, start_marker: &str, end_marker: &str, new: &[&str]) {
     static LOCK: OnceLock<Mutex<()>> = OnceLock::new(); // prevent concurrent marker updates
     let _guard = LOCK.get_or_init(|| Mutex::new(())).lock().unwrap_or_else(PoisonError::into_inner);
-    let base = fs::read_to_string(path).unwrap();
+    let base = fs::read_to_string(path);
     let mut out = String::with_capacity(base.capacity());
     let mut lines = base.lines();
     let mut start = false;

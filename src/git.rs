@@ -11,17 +11,17 @@ use std::{
     vec::Vec,
 };
 
-use fs_err as fs;
+use crate::fs;
 
 #[track_caller]
 pub fn assert_diff(expected_path: impl AsRef<Path>, actual: impl AsRef<[u8]>) {
     let actual = actual.as_ref();
     let expected_path = expected_path.as_ref();
     if !expected_path.is_file() {
-        fs::create_dir_all(expected_path.parent().unwrap()).unwrap();
-        fs::write(expected_path, "").unwrap();
+        fs::create_dir_all(expected_path.parent().unwrap());
+        fs::write(expected_path, b"");
     }
-    let expected = fs::read(expected_path).unwrap();
+    let expected = fs::read(expected_path);
     if expected != actual {
         if env::var_os("CI").is_some() {
             let color = if env::var_os("GITHUB_ACTIONS").is_some() {
@@ -44,7 +44,7 @@ pub fn assert_diff(expected_path: impl AsRef<Path>, actual: impl AsRef<[u8]>) {
                 "assertion failed; please run test locally and commit resulting changes, or apply the above diff as patch (e.g., `patch -p1 <<'EOF' ... EOF`)"
             );
         }
-        fs::write(expected_path, actual).unwrap();
+        fs::write(expected_path, actual);
     }
 }
 
@@ -89,8 +89,8 @@ pub fn copy_tracked_files(from: impl AsRef<Path>, to: impl AsRef<Path>) {
     for (file_name, from) in ls_files(from, &[]) {
         let to = &to.join(file_name);
         if !to.parent().unwrap().is_dir() {
-            fs::create_dir_all(to.parent().unwrap()).unwrap();
+            fs::create_dir_all(to.parent().unwrap());
         }
-        fs::copy(from, to).unwrap();
+        fs::copy(&from, to);
     }
 }
