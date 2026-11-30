@@ -1,6 +1,6 @@
 [package]
 name = "taiki-e-test-helper"
-version = "0.1.0" #publish:version
+version = "0.2.0" #publish:version
 edition = "2018"
 rust-version = "1.56"
 license = "Apache-2.0 OR MIT"
