@@ -16,6 +16,8 @@ Note: In this file, do not use the hard wrap in the middle of a sentence for com
 
 - Make `NotRefUnwindSafe` `Sync`.
 
+- Remove dependency on `globset`.
+
 ## [0.1.0] - 2026-11-26
 
 Initial release

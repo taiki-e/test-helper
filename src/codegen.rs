@@ -323,7 +323,7 @@ pub fn visit_items(
 }
 
 pub mod file {
-    use std::{eprintln, format, path::Path, string::String, sync::OnceLock, vec, vec::Vec};
+    use std::{eprintln, format, path::Path, string::String};
 
     use fs_err as fs;
     use proc_macro2::TokenStream;
@@ -366,27 +366,7 @@ pub mod file {
         path: &Path,
         contents: impl AsRef<[u8]>,
     ) {
-        static LINGUIST_GENERATED: OnceLock<Vec<globset::GlobMatcher>> = OnceLock::new();
-        let linguist_generated = LINGUIST_GENERATED.get_or_init(|| {
-            let mut linguist_generated = vec![];
-            if let Ok(gitattributes) = fs::read_to_string(workspace_root.join(".gitattributes")) {
-                for line in gitattributes.lines() {
-                    if line.contains("linguist-generated") {
-                        linguist_generated.push(
-                            globset::Glob::new(line.split_once([' ', '\t']).unwrap().0)
-                                .unwrap()
-                                .compile_matcher(),
-                        );
-                    }
-                }
-            }
-            linguist_generated
-        });
         let p = path.strip_prefix(workspace_root).unwrap();
-        if !linguist_generated.iter().any(|m| m.is_match(p)) {
-            eprintln!("warning: you may want to mark {} linguist-generated", p.display());
-        }
-
         let mut out = header(function_name, bin_name).into_bytes();
         out.extend_from_slice(contents.as_ref());
         while out.ends_with(b"\n\n") {

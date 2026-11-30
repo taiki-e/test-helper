@@ -1,5 +1,6 @@
 dsll
 fsmonitor
+globset
 memcheck
 newtype
 noaccess
