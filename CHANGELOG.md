@@ -12,6 +12,8 @@ Note: In this file, do not use the hard wrap in the middle of a sentence for com
 
 ## [Unreleased]
 
+- Fix `clippy::useless_attribute` warning in generated code of `codegen::gen_track_size`.
+
 ## [0.2.0] - 2026-11-30
 
 - Make `std` feature default.

@@ -251,7 +251,7 @@ pub fn gen_track_size(crate_root: &Path, config: TrackSizeConfig) -> (PathBuf, T
     }
 
     let mut out = quote! {
-        #[allow(
+        #![allow(
             clippy::std_instead_of_alloc,
             clippy::std_instead_of_core,
         )]
