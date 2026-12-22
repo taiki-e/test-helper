@@ -9,6 +9,10 @@ use std::{
 
 use crate::process::output;
 
+/// Captures stdout and, unless explicitly redirected, stderr.
+/// As with [`crate::process::CommandExt::read`], stdout is reset to inherit
+/// after each assertion.
+/// The `*_with_input` methods use the same stdin as [`crate::process::CommandExt`].
 pub trait CommandTestExt {
     fn assert_success(&mut self) -> AssertOutput;
     fn assert_success_with_input(&mut self, input: impl AsRef<[u8]>) -> AssertOutput;
@@ -148,5 +152,44 @@ impl AssertOutput {
             }
         }
         self
+    }
+}
+
+#[cfg(test)]
+#[cfg(unix)]
+mod tests {
+    use std::{sync::mpsc, thread, time::Duration, vec};
+
+    use super::*;
+    use crate::process::{CommandExt as _, cmd};
+
+    #[test]
+    #[cfg_attr(miri, ignore)]
+    fn capture_after_read() {
+        let mut cmd = cmd!("sh", "-c", r#"printf %s "$@" >&2"#, "sh");
+        assert_eq!(cmd.read(), "");
+        cmd.arg("message").assert_success().stderr_eq("message");
+        cmd.assert_success_with_input("").stderr_eq("message");
+        cmd.stderr(std::process::Stdio::null());
+        cmd.assert_success().stderr_eq("");
+        cmd.assert_success_with_input("").stderr_eq("");
+    }
+
+    #[test]
+    #[cfg_attr(miri, ignore)] // Miri doesn't support std::process::Command: https://github.com/rust-lang/miri/issues/3374
+    fn large_input() {
+        for size in [128 * 1024, 1024 * 1024] {
+            let (tx, rx) = mpsc::channel();
+            let h = thread::spawn(move || {
+                let input = vec![b'x'; size];
+                let output = Command::new("cat").assert_success_with_input(&input);
+                assert!(output.stdout.as_bytes() == input);
+                Command::new("true").assert_success_with_input(&input);
+                Command::new("false").assert_failure_with_input(&input);
+                tx.send(()).unwrap();
+            });
+            rx.recv_timeout(Duration::from_secs(30)).unwrap();
+            h.join().unwrap();
+        }
     }
 }

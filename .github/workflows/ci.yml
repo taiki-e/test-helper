@@ -30,7 +30,7 @@ jobs:
     permissions:
       security-events: write # for github/codeql-action/*
     with:
-      # Exclude process feature and its dependents because Command::get_program requires Rust 1.57.
+      # Exclude process feature and its dependents because std::io::pipe requires Rust 1.87.
       # Exclude valgrind feature because asm! requires Rust 1.59.
       # NB: Sync with features table in Cargo.toml
       msrv-args: --features std,critical-section-std,serde

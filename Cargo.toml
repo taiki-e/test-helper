@@ -33,7 +33,7 @@ name = "test_helper"
 doc-scrape-examples = false
 
 # NB: Sync with features list in msrv job in ci.yml
-# process and its dependents (cli, codegen, doc, git) require Rust 1.57.
+# process and its dependents (cli, codegen, doc, git) require Rust 1.87.
 [features]
 default = ["std"]
 std = []
