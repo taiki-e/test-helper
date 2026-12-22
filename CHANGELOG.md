@@ -12,6 +12,8 @@ Note: In this file, do not use the hard wrap in the middle of a sentence for com
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-22
+
 - Add `process::{cmd,CommandExt}` under `process` feature.
 
 - Rename `cli::CommandExt` to `CommandTestExt`.
@@ -40,7 +42,8 @@ Note: In this file, do not use the hard wrap in the middle of a sentence for com
 
 Initial release
 
-[Unreleased]: https://github.com/taiki-e/test-helper/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/taiki-e/test-helper/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/taiki-e/test-helper/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/taiki-e/test-helper/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/taiki-e/test-helper/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/taiki-e/test-helper/releases/tag/v0.1.0
