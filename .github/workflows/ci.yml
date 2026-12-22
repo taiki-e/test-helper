@@ -30,6 +30,8 @@ jobs:
     permissions:
       security-events: write # for github/codeql-action/*
     with:
+      # MSRV is only important for features used in portable-atomic's normal tests.
+      # https://github.com/taiki-e/portable-atomic/blob/HEAD/Cargo.toml
       # Exclude process feature and its dependents because Command::get_program requires Rust 1.57.
       # Exclude valgrind feature because asm! requires Rust 1.59.
       # NB: Sync with features table in Cargo.toml

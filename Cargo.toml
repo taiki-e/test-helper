@@ -2,7 +2,7 @@
 name = "taiki-e-test-helper"
 version = "0.2.1" #publish:version
 edition = "2018"
-rust-version = "1.56"
+rust-version = "1.56" # For core::panic::{RefUnwindSafe, UnwindSafe}
 license = "Apache-2.0 OR MIT"
 repository = "https://github.com/taiki-e/test-helper"
 keywords = []
