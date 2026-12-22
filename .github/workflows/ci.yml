@@ -30,9 +30,9 @@ jobs:
     permissions:
       security-events: write # for github/codeql-action/*
     with:
-      # Exclude codegen feature because syn's MSRV.
+      # Exclude process feature and its dependents because Command::get_program requires Rust 1.57.
       # Exclude valgrind feature because asm! requires Rust 1.59.
       # NB: Sync with features table in Cargo.toml
-      msrv-args: --features std,cli,critical-section-std,doc,git,serde
-      no-std-args: --exclude-features default,std,cli,codegen,critical-section-std,doc,git,serde
+      msrv-args: --features std,critical-section-std,serde
+      no-std-args: --exclude-features default,std,cli,codegen,critical-section-std,doc,git,process,serde
       optional-deps: ''

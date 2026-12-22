@@ -3,87 +3,34 @@
 #![allow(clippy::must_use_candidate)]
 
 use std::{
-    io::Write as _,
-    process::{Child, Command, ExitStatus, Output, Stdio},
+    process::{Command, ExitStatus, Output},
     string::String,
 };
 
-pub trait CommandExt {
-    #[must_use]
-    fn spawn_with_stdin(&mut self, stdin: impl AsRef<[u8]>) -> Child;
+use crate::process::output;
+
+pub trait CommandTestExt {
     fn assert_success(&mut self) -> AssertOutput;
+    fn assert_success_with_input(&mut self, input: impl AsRef<[u8]>) -> AssertOutput;
     fn assert_failure(&mut self) -> AssertOutput;
+    fn assert_failure_with_input(&mut self, input: impl AsRef<[u8]>) -> AssertOutput;
 }
-impl CommandExt for Command {
-    #[track_caller]
-    fn spawn_with_stdin(&mut self, stdin: impl AsRef<[u8]>) -> Child {
-        let mut child = self
-            .stdin(Stdio::piped())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::piped())
-            .spawn()
-            .unwrap();
-        child.stdin.as_mut().unwrap().write_all(stdin.as_ref()).unwrap();
-        child
-    }
+impl CommandTestExt for Command {
     #[track_caller]
     fn assert_success(&mut self) -> AssertOutput {
-        let output = AssertOutput::from(self.output().expect("failed to execute child"));
-        if !output.status.success() {
-            panic!(
-                "assertion failed: `self.status.success()`:\n\nSTDOUT:\n{0}\n{1}\n{0}\n\nSTDERR:\n{0}\n{2}\n{0}\n",
-                "-".repeat(60),
-                output.stdout,
-                output.stderr,
-            );
-        }
-        output
+        assert_output(output(self, None), true)
+    }
+    #[track_caller]
+    fn assert_success_with_input(&mut self, input: impl AsRef<[u8]>) -> AssertOutput {
+        assert_output(output(self, Some(input.as_ref())), true)
     }
     #[track_caller]
     fn assert_failure(&mut self) -> AssertOutput {
-        let output = AssertOutput::from(self.output().expect("failed to execute child"));
-        if output.status.success() {
-            panic!(
-                "assertion failed: `!self.status.success()`:\n\nSTDOUT:\n{0}\n{1}\n{0}\n\nSTDERR:\n{0}\n{2}\n{0}\n",
-                "-".repeat(60),
-                output.stdout,
-                output.stderr,
-            );
-        }
-        output
-    }
-}
-
-pub trait ChildExt {
-    fn assert_success(self) -> AssertOutput;
-    fn assert_failure(self) -> AssertOutput;
-}
-impl ChildExt for Child {
-    #[track_caller]
-    fn assert_success(self) -> AssertOutput {
-        let output = AssertOutput::from(self.wait_with_output().expect("failed to wait on child"));
-        if !output.status.success() {
-            panic!(
-                "assertion failed: `self.status.success()`:\n\nSTDOUT:\n{0}\n{1}\n{0}\n\nSTDERR:\n{0}\n{2}\n{0}\n",
-                "-".repeat(60),
-                output.stdout,
-                output.stderr,
-            );
-        }
-        output
+        assert_output(output(self, None), false)
     }
     #[track_caller]
-    fn assert_failure(self) -> AssertOutput {
-        let output = AssertOutput::from(self.wait_with_output().expect("failed to wait on child"));
-        if output.status.success() {
-            panic!(
-                "assertion failed: `!self.status.success()`:\n\nSTDOUT:\n{0}\n{1}\n{0}\n\nSTDERR:\n{0}\n{2}\n{0}\n",
-                "-".repeat(60),
-                output.stdout,
-                output.stderr,
-            );
-        }
-        output
+    fn assert_failure_with_input(&mut self, input: impl AsRef<[u8]>) -> AssertOutput {
+        assert_output(output(self, Some(input.as_ref())), false)
     }
 }
 
@@ -105,6 +52,29 @@ impl From<Output> for AssertOutput {
             status: output.status,
         }
     }
+}
+
+#[track_caller]
+fn assert_output(output: Output, success: bool) -> AssertOutput {
+    let output = AssertOutput::from(output);
+    if success {
+        if !output.status.success() {
+            panic!(
+                "assertion failed: `self.status.success()`:\n\nSTDOUT:\n{0}\n{1}\n{0}\n\nSTDERR:\n{0}\n{2}\n{0}\n",
+                "-".repeat(60),
+                output.stdout,
+                output.stderr,
+            );
+        }
+    } else if output.status.success() {
+        panic!(
+            "assertion failed: `!self.status.success()`:\n\nSTDOUT:\n{0}\n{1}\n{0}\n\nSTDERR:\n{0}\n{2}\n{0}\n",
+            "-".repeat(60),
+            output.stdout,
+            output.stderr,
+        );
+    }
+    output
 }
 
 impl AssertOutput {

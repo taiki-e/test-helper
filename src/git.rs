@@ -3,15 +3,16 @@
 use std::{
     borrow::ToOwned as _,
     env,
-    io::Write as _,
     path::{Path, PathBuf},
-    process::{Command, Stdio},
     str,
     string::String,
     vec::Vec,
 };
 
-use crate::fs;
+use crate::{
+    fs,
+    process::{self, CommandExt as _, cmd},
+};
 
 #[track_caller]
 pub fn assert_diff(expected_path: impl AsRef<Path>, actual: impl AsRef<[u8]>) {
@@ -29,20 +30,22 @@ pub fn assert_diff(expected_path: impl AsRef<Path>, actual: impl AsRef<[u8]>) {
             } else {
                 &[]
             };
-            let mut child = Command::new("git")
-                .args(["-c", "core.fsmonitor=false", "--no-pager"])
-                .args(color)
-                .args(["diff", "--no-index", "--"])
-                .arg(expected_path)
-                .arg("-")
-                .stdin(Stdio::piped())
-                .spawn()
-                .unwrap();
-            child.stdin.as_mut().unwrap().write_all(actual).unwrap();
-            assert!(!child.wait().unwrap().success());
-            panic!(
-                "assertion failed; please run test locally and commit resulting changes, or apply the above diff as patch (e.g., `patch -p1 <<'EOF' ... EOF`)"
-            );
+            let mut git = cmd!("git", "-c", "core.fsmonitor=false", "--no-pager");
+            git.args(color).args(&["diff", "--no-index", "--"][..]).arg(expected_path).arg("-");
+            // Git may normalize line endings even with --no-index.
+            let status = process::status(&mut git, Some(actual));
+            match status.code() {
+                Some(0) => panic!(
+                    "assertion failed: bytes differ in {} but git diff found no changes; \
+                     check line endings and Git attributes",
+                    expected_path.display(),
+                ),
+                Some(1) => panic!(
+                    "assertion failed; please run test locally and commit resulting changes to {}",
+                    expected_path.display(),
+                ),
+                _ => panic!("git diff failed ({})", status),
+            }
         }
         fs::write(expected_path, actual);
     }
@@ -51,22 +54,10 @@ pub fn assert_diff(expected_path: impl AsRef<Path>, actual: impl AsRef<[u8]>) {
 #[track_caller]
 pub fn ls_files(dir: impl AsRef<Path>, filters: &[&str]) -> Vec<(String, PathBuf)> {
     let dir = dir.as_ref();
-    let mut cmd = Command::new("git");
-    cmd.args(["-c", "core.fsmonitor=false", "--no-pager", "ls-files"])
+    cmd!("git", "-c", "core.fsmonitor=false", "--no-pager", "ls-files")
         .args(filters)
-        .current_dir(dir);
-    let output =
-        cmd.output().unwrap_or_else(|e| panic!("could not execute process `{:?}`: {}", cmd, e));
-    assert!(
-        output.status.success(),
-        "process didn't exit successfully: `{3:?}`:\n\nSTDOUT:\n{0}\n{1}\n{0}\n\nSTDERR:\n{0}\n{2}\n{0}\n",
-        "-".repeat(60),
-        String::from_utf8_lossy(&output.stdout),
-        String::from_utf8_lossy(&output.stderr),
-        cmd,
-    );
-    str::from_utf8(&output.stdout)
-        .unwrap()
+        .current_dir(dir)
+        .read()
         .lines()
         .map(str::trim)
         .filter_map(|f| {

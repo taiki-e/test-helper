@@ -12,6 +12,12 @@ Note: In this file, do not use the hard wrap in the middle of a sentence for com
 
 ## [Unreleased]
 
+- Add `process::{cmd,CommandExt}` under `process` feature.
+
+- Rename `cli::CommandExt` to `CommandTestExt`.
+
+- Replace `cli::CommandExt::spawn_with_stdin` and `cli::ChildExt` with `cli::CommandTestExt::{assert_success_with_input,assert_failure_with_input}`.
+
 ## [0.2.1] - 2026-12-02
 
 - Fix `clippy::useless_attribute` warning in generated code of `codegen::gen_track_size`.

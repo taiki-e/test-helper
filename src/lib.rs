@@ -83,6 +83,8 @@ pub mod __private {
         panic::{RefUnwindSafe, UnwindSafe},
         primitive::str,
     };
+    #[cfg(feature = "process")]
+    pub use std::process::Command;
     #[cfg(feature = "std")]
     pub use std::{
         io::{Write, stderr},
@@ -105,6 +107,8 @@ pub mod git;
 pub mod marker;
 #[cfg(feature = "std")]
 pub mod once_lock;
+#[cfg(feature = "process")]
+pub mod process;
 #[cfg(feature = "serde")]
 pub mod serde_test;
 #[cfg(all(feature = "valgrind", valgrind))]
