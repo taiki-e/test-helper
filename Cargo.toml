@@ -74,6 +74,7 @@ rust_2018_idioms = "warn"
 single_use_lifetimes = "warn"
 unexpected_cfgs = { level = "warn", check-cfg = [
     'cfg(target_arch,values("loongarch32"))', # 1.89+ https://github.com/rust-lang/rust/pull/142053
+    'cfg(careful)',
     'cfg(valgrind)',
 ] }
 unnameable_types = "warn"

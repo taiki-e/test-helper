@@ -116,6 +116,15 @@ pub mod valgrind;
 
 #[cfg(feature = "std")]
 use std::{fmt::Write as _, string::String};
+
+#[cfg(feature = "std")]
+#[doc(hidden)] // Not public API. (used by track_size)
+#[must_use]
+pub fn skip_track_size() -> bool {
+    // Sizes depend on pointer width, and we use -Z randomize-layout for Miri and extra checks.
+    cfg!(any(not(target_pointer_width = "64"), miri, careful))
+}
+
 #[cfg(feature = "std")]
 #[doc(hidden)] // Not public API. (used by track_size)
 pub fn write_size<T>(out: &mut String) {
