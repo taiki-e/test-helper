@@ -265,7 +265,7 @@ pub fn gen_track_size(crate_root: &Path, config: TrackSizeConfig) -> (PathBuf, T
         /// Only run on nightly because type names and sizes can differ between compiler versions.
         #[test]
         fn track_size() {
-            if !build_context::RUSTC_NIGHTLY || test_helper::skip_track_size() {
+            if test_helper::skip_track_size() {
                 return;
             }
             let mut out = String::new();

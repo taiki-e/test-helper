@@ -36,5 +36,5 @@ jobs:
       # Exclude valgrind feature because asm! requires Rust 1.59.
       # NB: Sync with features table in Cargo.toml
       msrv-args: --features std,critical-section-std,serde
-      no-std-args: --exclude-features default,std,cli,codegen,critical-section-std,doc,git,process,serde
+      no-std-args: --exclude-features default,std,cli,codegen,critical-section-std,doc,git,process,serde,track-size
       optional-deps: ''

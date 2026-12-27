@@ -114,18 +114,19 @@ pub mod serde_test;
 #[cfg(all(feature = "valgrind", valgrind))]
 pub mod valgrind;
 
-#[cfg(feature = "std")]
+#[cfg(feature = "track-size")]
 use std::{fmt::Write as _, string::String};
 
-#[cfg(feature = "std")]
+#[cfg(feature = "track-size")]
 #[doc(hidden)] // Not public API. (used by track_size)
 #[must_use]
 pub fn skip_track_size() -> bool {
-    // Sizes depend on pointer width, and we use -Z randomize-layout for Miri and extra checks.
-    cfg!(any(not(target_pointer_width = "64"), miri, careful))
+    // Type names and sizes can differ between compiler versions, sizes also depend on pointer
+    // width, and we use -Z randomize-layout for Miri and extra checks.
+    !build_context::RUSTC_NIGHTLY || cfg!(any(not(target_pointer_width = "64"), miri, careful))
 }
 
-#[cfg(feature = "std")]
+#[cfg(feature = "track-size")]
 #[doc(hidden)] // Not public API. (used by track_size)
 pub fn write_size<T>(out: &mut String) {
     let _ = writeln!(out, "{}: {}", std::any::type_name::<T>(), std::mem::size_of::<T>());

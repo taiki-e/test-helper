@@ -33,7 +33,7 @@ name = "test_helper"
 doc-scrape-examples = false
 
 # NB: Sync with features list in msrv job in ci.yml
-# process and its dependents (cli, codegen, doc, git) require Rust 1.57.
+# process and its dependents (cli, codegen, doc, git, track-size) require Rust 1.57.
 [features]
 default = ["std"]
 std = []
@@ -44,10 +44,12 @@ doc = ["std", "git"]
 git = ["std", "process"]
 process = ["std"]
 serde = ["std", "serde-crate"]
+track-size = ["std", "git", "build-context"]
 valgrind = []
 
 # Note: critical-section, prettyplease, proc-macro2, quote, serde, and syn are public dependencies.
 [dependencies]
+build-context = { version = "0.1.5", optional = true }
 critical-section = { version = "1", optional = true, features = ["restore-state-bool"] }
 prettyplease = { version = "0.2", optional = true }
 proc-macro2 = { version = "1.0.52", optional = true, default-features = false }
